@@ -1,0 +1,97 @@
+Fase 1: Análisis y Diseño del Sistema
+
+1. ¿Qué clases principales crees que son necesarias para modelar este sistema? Justifica tus elecciones.
+
+Clases principales
+
+Empleado: almacena datos del trabajador y correo único.
+
+Proyecto: almacena código, nombre único y fechas.
+
+GestionAsignaciones: controla qué empleado está en qué proyecto y fecha de asignación.
+
+
+
+2. ¿Qué atributos y métodos deben incluirse en cada clase para cumplir con los requisitos planteados?
+
+
+Empleado: carnet, nombre, categoria, salario, correo; métodos: mostrarInfo().
+Proyecto: codigo, nombre, fechaInicio, fechaFin; métodos: mostrarInfo().
+GestionAsignaciones: asignaciones; métodos: asignarEmpleadoProyecto(), listarEmpleadosPorProyecto(), listarProyectosPorEmpleado().
+
+
+
+
+
+3. Propón un diagrama de relación entre clases (puedes hacerlo en texto si no tienes herramientas
+gráficas).
+
+Relación entre clases (texto)
+Empleado 1..* <--- GestionAsignaciones ---> 1..* Proyecto
+
+
+Muchos empleados pueden estar en muchos proyectos y viceversa, gestionado por la clase de asignaciones.
+
+
+
+
+Fase 5: Reflexión Final
+Al finalizar la implementación, responde brevemente:
+1. ¿Qué decisiones de diseño tomaste durante el desarrollo y por qué?
+
+Separé responsabilidades usando clases (Empleado, Proyecto, GestionAsignaciones) para mantener el código modular y fácil de mantener.
+
+Validaciones en constructores (unicidad de correos y nombres) para asegurar objetos consistentes.
+
+Vectores para almacenar datos dinámicos y bucles seguros usando índices o iteradores.
+
+Clase de gestión de asignaciones para centralizar la lógica y evitar duplicaciones.
+
+
+
+
+
+
+
+2. ¿Qué aspectos del problema fueron más difíciles de modelar y cómo los resolviste?
+
+
+Unicidad de correos y nombres de proyectos: Resuelto con vectores externos pasados por referencia.
+
+Evitar asignaciones duplicadas: Verificación explícita antes de registrar nuevas asignaciones.
+
+Fechas: Usé funciones de <ctime> para obtener la fecha actual correctamente.
+
+
+
+
+
+
+
+3. Si tuvieras más tiempo, ¿qué mejorarías o agregarías al sistema?
+
+Persistencia de datos en archivos o bases de datos.
+
+Interfaz de usuario más amigable con menús interactivos.
+
+Validaciones más estrictas de fechas y correos.
+
+Reportes y estadísticas de empleados y proyectos.
+
+Estructuras más eficientes como unordered_map para búsquedas rápidas.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

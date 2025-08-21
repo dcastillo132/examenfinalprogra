@@ -1,0 +1,235 @@
+#include <iostream>
+#include <string>
+#include <vector>
+#include <algorithm>
+#include <ctime>
+
+using namespace std;
+
+// ----------------- CLASE EMPLEADO -----------------
+class Empleado {
+private:
+    string carnet;
+    string nombre;
+    string fechaNacimiento;
+    string categoria;
+    double salario;
+    string direccion;
+    string telefono;
+    string correo;
+    vector<string>* correosRegistrados;
+
+public:
+    Empleado(string c, string n, string fn, string cat, string cor,
+             vector<string>* correos, double sal = 250000, string dir = "San Jose") 
+    {
+        carnet = c;
+        nombre = n;
+        fechaNacimiento = fn;
+        correosRegistrados = correos;
+
+        if (cat == "Administrador" || cat == "Operario" || cat == "Peon") {
+            categoria = cat;
+        } else {
+            categoria = "Operario";
+        }
+
+        if (sal >= 250000 && sal <= 500000) salario = sal;
+        else salario = 250000;
+
+        direccion = dir.empty() ? "San Jose" : dir;
+
+        if (find(correosRegistrados->begin(), correosRegistrados->end(), cor) == correosRegistrados->end()) {
+            correo = cor;
+            correosRegistrados->push_back(cor);
+        } else {
+            correo = "correo_invalido";
+        }
+    }
+
+    void mostrarInfo() {
+        cout << "Carnet: " << carnet << endl;
+        cout << "Nombre: " << nombre << endl;
+        cout << "Fecha de nacimiento: " << fechaNacimiento << endl;
+        cout << "Categoria: " << categoria << endl;
+        cout << "Salario: " << salario << endl;
+        cout << "Direccion: " << direccion << endl;
+        cout << "Telefono: " << telefono << endl;
+        cout << "Correo: " << correo << endl;
+        cout << "---------------------------" << endl;
+    }
+
+    void setDireccion(string dir) { direccion = dir; }
+    void setTelefono(string t) { telefono = t; }
+
+    string getCarnet() const { return carnet; }
+    string getNombre() const { return nombre; }
+};
+
+
+bool esCorreoValido(const string& correo) {
+    size_t arroba = correo.find('@');
+    size_t puntoCom = correo.rfind(".com");
+    return (arroba != string::npos && puntoCom == correo.length() - 4);
+}
+
+// ----------------- CLASE PROYECTO -----------------
+class Proyecto {
+private:
+    string codigo;
+    string nombre;
+    string fechaInicio;
+    string fechaFin;
+    vector<string>& nombresRegistrados; 
+
+public:
+    Proyecto(string cod, string nom, string fi, string ff, vector<string>& nombresExistentes)
+        : nombresRegistrados(nombresExistentes)
+    {
+        if (find(nombresRegistrados.begin(), nombresRegistrados.end(), nom) != nombresRegistrados.end()) {
+            nombre = "nombre_invalido";
+            cout << "Error: El nombre del proyecto ya está registrado.\n";
+        } else {
+            nombre = nom;
+            nombresRegistrados.push_back(nom);
+        }
+        codigo = cod;
+        fechaInicio = fi;
+        fechaFin = ff;
+    }
+
+    string getCodigo() const { return codigo; }
+    string getNombre() const { return nombre; }
+    string getFechaInicio() const { return fechaInicio; }
+    string getFechaFin() const { return fechaFin; }
+
+    void setNombre(const string& nuevoNombre) {
+    if (find(nombresRegistrados.begin(), nombresRegistrados.end(), nuevoNombre) != nombresRegistrados.end()) {
+        cout << "Error: El nombre ya está registrado. No se puede actualizar.\n";
+        return;
+    }
+
+   
+    for (size_t i = 0; i < nombresRegistrados.size(); ++i) {
+        if (nombresRegistrados[i] == nombre) {
+            nombresRegistrados[i] = nuevoNombre;
+            break;
+        }
+    }
+
+    nombre = nuevoNombre;
+}
+
+
+    void setFechaInicio(const string& fi) { fechaInicio = fi; }
+    void setFechaFin(const string& ff) { fechaFin = ff; }
+
+    void mostrarInfo() const {
+        cout << "Código: " << codigo << "\n"
+             << "Nombre: " << nombre << "\n"
+             << "Fecha de Inicio: " << fechaInicio << "\n"
+             << "Fecha de Finalización: " << fechaFin << "\n"
+             << "---------------------------\n";
+    }
+};
+
+
+// ----------------- CLASE DE GESTIÓN DE ASIGNACIONES -----------------
+class GestionAsignaciones {
+private:
+    struct Asignacion {
+        Empleado* empleado;
+        Proyecto* proyecto;
+        string fechaAsignacion;
+    };
+    vector<Asignacion> asignaciones;
+
+public:
+    void asignarEmpleadoAProyecto(Empleado* emp, Proyecto* proj) {
+    
+        for (auto& a : asignaciones) {
+            if (a.empleado == emp && a.proyecto == proj) {
+                cout << "Empleado " << emp->getNombre() << " ya asignado a " << proj->getNombre() << endl;
+                return;
+            }
+        }
+
+      
+        time_t t = time(nullptr);
+        tm* now = localtime(&t);
+        char buffer[11];
+        strftime(buffer, sizeof(buffer), "%d/%m/%Y", now);
+
+        Asignacion nueva = {emp, proj, buffer};
+        asignaciones.push_back(nueva);
+        cout << "Asignación realizada: " << emp->getNombre() << " -> " << proj->getNombre() << " el " << buffer << endl;
+    }
+
+    void listarEmpleadosPorProyecto(Proyecto* proj) {
+        cout << "Empleados asignados al proyecto " << proj->getNombre() << ":\n";
+        for (auto& a : asignaciones) {
+            if (a.proyecto == proj) cout << "- " << a.empleado->getNombre() << endl;
+        }
+        cout << "---------------------------\n";
+    }
+
+    void listarProyectosPorEmpleado(Empleado* emp) {
+        cout << "Proyectos en los que trabaja " << emp->getNombre() << ":\n";
+        for (auto& a : asignaciones) {
+            if (a.empleado == emp) cout << "- " << a.proyecto->getNombre() << endl;
+        }
+        cout << "---------------------------\n";
+    }
+};
+
+// ----------------- FUNCIÓN MAIN -----------------
+int main() {
+    vector<Empleado> empleados;
+    vector<string> correosUsados;
+
+    int n;
+    cout << "¿Cuántos empleados deseas registrar? ";
+    cin >> n;
+    cin.ignore();
+
+    for (int i = 0; i < n; i++) {
+        string carnet, nombre, fecha, categoria, correo, direccion;
+        double salario;
+
+        cout << "\nEmpleado #" << (i + 1) << endl;
+        cout << "Carnet: "; getline(cin, carnet);
+        cout << "Nombre: "; getline(cin, nombre);
+        cout << "Fecha de nacimiento (DD/MM/AAAA): "; getline(cin, fecha);
+        cout << "Categoria (Administrador, Operario, Peon): "; getline(cin, categoria);
+
+        do {
+            cout << "Correo (debe contener '@' y terminar en '.com'): ";
+            getline(cin, correo);
+            if (!esCorreoValido(correo)) cout << "Formato inválido. Intenta nuevamente.\n";
+        } while (!esCorreoValido(correo));
+
+        cout << "Salario (dejar 0 para asignar 250000 por defecto): ";
+        cin >> salario;
+        cin.ignore();
+
+        cout << "Dirección (dejar vacía para 'San Jose'): ";
+        getline(cin, direccion);
+        if (salario == 0) salario = 250000;
+
+        empleados.emplace_back(carnet, nombre, fecha, categoria, correo, &correosUsados, salario, direccion);
+        empleados.back().mostrarInfo();
+    }
+
+    vector<string> nombresProyectos;
+    vector<Proyecto> proyectos;
+
+    int m;
+    cout << "\n¿Cuántos proyectos deseas registrar? ";
+    cin >> m;
+    cin.ignore();
+
+    for (int i = 0; i < m; i++) {
+        string cod, nom, fi, ff;
+        cout << "\nProyecto #" << (i + 1) << endl;
+        cout << "Código: "; getline(cin, cod);
+        cout << "Nombre: "; get

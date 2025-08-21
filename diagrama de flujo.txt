@@ -1,0 +1,67 @@
+[Inicio]
+     |
+     v
+[Ingresar número de empleados (numEmpleados)]
+     |
+     v
+[Para i = 1 hasta numEmpleados]
+     |
+     v
+[Ingresar datos del empleado: carnet, nombre, fechaNacimiento, categoria, correo, salario, direccion]
+     |
+     v
+[Validar categoria: si no es Administrador/Operario/Peon => Operario]
+     |
+     v
+[Validar correo: contiene "@" y termina en ".com"]
+     |
+     v
+[Validar salario: si <250000 o >500000 => 250000]
+     |
+     v
+[Validar direccion: si vacía => "San Jose"]
+     |
+     v
+[Mostrar info del empleado]
+     |
+     v
+[Fin Para]
+     |
+     v
+[Ingresar número de proyectos (numProyectos)]
+     |
+     v
+[Para i = 1 hasta numProyectos]
+     |
+     v
+[Ingresar datos del proyecto: codigo, nombre, fechaInicio, fechaFin]
+     |
+     v
+[Validar nombre único del proyecto]
+     |
+     v
+[Mostrar info del proyecto]
+     |
+     v
+[Fin Para]
+     |
+     v
+[Asignaciones]
+     |
+     v
+[Para cada empleado]
+     |
+     v
+[Para cada proyecto]
+     |
+     v
+[Registrar asignación empleado->proyecto]
+     |
+     v
+[Fin Para]
+     |
+     v
+[Fin Para]
+     |
+     v
+[Fin]
